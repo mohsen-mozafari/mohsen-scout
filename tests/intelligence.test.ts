@@ -346,3 +346,35 @@ void test('emergent concept graph only links concepts that co-occur across enoug
   }));
   assert.ok(relations.every((item) => item.evidenceIds.length >= 2));
 });
+
+void test('editorial anchor relevance measures token coverage instead of treating any hit as complete', () => {
+  const now = Date.parse('2026-11-18T12:00:00Z');
+  const fullyMatched = scoreEditorialOpportunity({
+    topic: 'JWST exoplanet atmosphere',
+    anchor: 'methane spectroscopy',
+    now,
+    news: [
+      { title: 'JWST methane spectroscopy on exoplanet atmosphere', sourceId: 'nasa', sourceName: 'NASA', publishedAt: '2026-11-17T12:00:00Z' },
+      { title: 'Methane spectroscopy findings in exoplanet atmosphere', sourceId: 'esa-science', sourceName: 'ESA', publishedAt: '2026-11-16T12:00:00Z' },
+    ],
+    videos: [],
+  });
+  const partialMatches = scoreEditorialOpportunity({
+    topic: 'JWST exoplanet atmosphere',
+    anchor: 'methane spectroscopy',
+    now,
+    news: [
+      { title: 'Methane detected in an exoplanet atmosphere', sourceId: 'nasa', sourceName: 'NASA', publishedAt: '2026-11-17T12:00:00Z' },
+      { title: 'Spectroscopy technique for exoplanet observations', sourceId: 'esa-science', sourceName: 'ESA', publishedAt: '2026-11-16T12:00:00Z' },
+    ],
+    videos: [],
+  });
+
+  assert.equal(fullyMatched.components.relevance, 100);
+  assert.equal(partialMatches.components.relevance, 65);
+  assert.ok(
+    fullyMatched.components.relevance > partialMatches.components.relevance,
+    'documents that contain the full anchor should outrank a sample where each document contains only one anchor term',
+  );
+});
+
