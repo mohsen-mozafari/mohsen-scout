@@ -25,12 +25,15 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Mission accounting (post-start only)
 
 - Qualifying successful workflows: **0**. Workflow #54 is the pre-mission baseline.
-- Qualifying successful workflows: **0**. Workflow #54 remains the pre-mission baseline.
-- Failed workflows after mission start: **3** — #55 and #58 are intentional TDD RED runs; #56 passed Node tests but failed Lint on a missing import. None qualifies and none produced a qualifying APK.
+- Qualifying successful workflows: **1** — [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), APK artifact ID `15285157563`, commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`.
+- Failed workflows after mission start: **3** — #55 and #58 are intentional TDD RED runs; #56 passed Node tests but failed Lint on a missing import. None of these three produced a qualifying APK.
+- Verified post-mission APK count: **1**. Version `1.30.0`, versionCode `51`, package `me.bilt.mohsenscout`, ABI `arm64-v8a`; APK SHA-256 `01a86e64edb42c6306e4ea09eb78c65838f520aefa1b0c8982304d5ec463d55f`; Artifact ZIP SHA-256 `846908d857e14b7a2e134695692cd8387fe22181d9611bda958164d4ba003a0d`.
+- Workflow #57 verified Node regression tests, lint/type checks, CSS lint, Expo Doctor, native pre-build, signed APK V2, package identity and ARM64 ABI. The downloaded artifact ZIP passed integrity verification and its manifest matched the extracted APK hash. No install-on-device/Emulator test was run.
 - [Workflow #55](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198471054): regression exposed silent duplicate handling beyond the evidence cap (expected duplicate count 1, actual 0).
 - [Workflow #56](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198613633): Node tests passed; Lint found a missing import for `MAX_DEEP_RESEARCH_EVIDENCE`. Fixed in `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`.
 - [Workflow #58](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46199230104): second TDD RED; the test proved that partial anchor matches incorrectly scored 100 instead of 65.
-- [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), run ID `46198801032`, is still in progress on implementation commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`; it has passed regression tests, Lint, CSS lint, Expo Doctor and pre-build checks, with Gradle Release build still running.
+- [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), run ID `46198801032`, completed successfully; its signed ARM64 APK and manifest were downloaded and independently checked.
+- [Workflow #59](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46199424352), run ID `46199424352`, on scorer-fix commit `07beab7a25479b4da420f6abfc9d1ba7c8783dce`, has passed tests, lint, CSS, Expo and pre-build gates; its Gradle Release APK build remains in progress.
 - Qualifying APKs after mission start: **0**.
 - Active engineering time: not accurately metered; no wall-clock duration is claimed as active engineering.
 - The requested threshold (40 qualifying successful workflows or 20 measured engineering hours) has **not** been met.
