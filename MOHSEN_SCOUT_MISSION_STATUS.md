@@ -112,6 +112,7 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - Latest code commit: `9f4ec9f2f80c70d87b1b0564483c1e05610f195b`.
 - [Workflow #61](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46200129377) completed successfully on the freshness-denominator fix; its APK, ZIP integrity, manifest SHA-256, V2 signature, package ID and ARM64 ABI were verified.
 - [Workflow #63](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46201115822), run ID `46201115822`, is testing the channel-ID baseline fix in commit `c74ca08a017b25fb671e0d6c639d96a43ef75bbe`. Regression tests, lint/type checks, CSS lint, Expo Doctor, Android pre-build and signing setup passed; Gradle Release build is now running. No #63 APK or success is claimed yet.
+- [Workflow #64](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46201481320) was dispatched with a test-first regression for multi-label Korean domain suffixes (`example.co.kr` versus `another.co.kr`). Its final result has not yet been reconciled into this ledger; it is not counted as a success or as a verified APK.
 
 ## Architecture reviewed and limitations
 
