@@ -25,8 +25,10 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Mission accounting (post-start only)
 
 - Qualifying successful workflows: **0**. Workflow #54 is the pre-mission baseline.
-- Failed workflows after mission start: **1** — Workflow #55 intentionally failed on the new regression assertion (TDD RED), not on APK build or unrelated checks.
-- Test-only RED verification: [Workflow #55](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198471054), run ID `46198471054`, commit `e297d2cf9328bb675981ad43246076ffb42afd4c`. The Node regression suite failed exactly at `truncatedCount`/duplicate accounting: expected duplicate count 1, actual 0.
+- Failed workflows after mission start: **2**. Workflow #55 is the intentional TDD RED run; Workflow #56 passed Node tests but failed TypeScript lint because the new UI warning omitted an import. Neither run produced a qualifying APK.
+- TDD RED: [Workflow #55](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198471054), run ID `46198471054`, commit `e297d2cf9328bb675981ad43246076ffb42afd4c`; the new test failed with expected duplicate count 1 and actual 0.
+- Implementation verification: [Workflow #56](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198613633), run ID `46198613633`, commit `6d084636131454a357a69eb1ccc35987aa7e49a2`; Node regression suite passed, Lint failed on two missing-name errors for `MAX_DEEP_RESEARCH_EVIDENCE`. The import was fixed in code commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`.
+- Current verification: [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), run ID `46198801032`, pinned to commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`, is queued.
 - Qualifying APKs after mission start: **0**.
 - Active engineering time: not accurately metered; no wall-clock duration is claimed as active engineering.
 - The requested threshold (40 qualifying successful workflows or 20 measured engineering hours) has **not** been met.
@@ -45,8 +47,9 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - TDD test-only commit: `e297d2cf9328bb675981ad43246076ffb42afd4c`; Workflow #55 is the RED run.
 - Implementation: add `truncatedCount`; record URL identity before applying the cap so repeated overflow URLs count as duplicates; report invalid, duplicate and truncated counts separately, in Persian or English.
 - Regression test expects two unique sources omitted at the cap, with a repeated over-cap URL counted once as a duplicate.
-- Implementation commit: `6d084636131454a357a69eb1ccc35987aa7e49a2`; pushed on the mission branch.
-- Verification run: [Workflow #56](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198613633), run ID `46198613633`, pinned to the implementation commit, was in progress at this update. Its final test/build result is not yet known.
+- A second deterministic scorer defect was identified: `relevance` currently becomes 100 for every direct anchor match because the formula divides the matched-document set by a document set built from the same matches. Next TDD test will distinguish complete phrase coverage from documents that only contain one of the anchor terms.
+- Implementation commit: `6d084636131454a357a69eb1ccc35987aa7e49a2`; follow-up import fix: `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`. Both pushed to the mission branch.
+- Latest verification run: Workflow #57 is queued. No successful workflow/APK has yet been completed under the mission.
 
 ## Next actions
 
