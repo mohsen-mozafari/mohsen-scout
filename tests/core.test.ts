@@ -1645,7 +1645,11 @@ void test('YouTube channel baseline ignores duplicate snapshots captured at the 
       { id: videoId + ':duplicate-time', videoId, channel: 'Stable channel', channelId: 'UC-stable', capturedAt, viewCount: rate + 5, likeCount: null, commentCount: null },
     );
   }
-  const target: Video = { ...video, id: 'target-same-time', channel: 'Stable channel', channelId: 'UC-stable', viewCount: 1000 };
+  history.push(
+    { id: 'target:first', videoId: 'target-same-time', channel: 'Stable channel', channelId: 'UC-stable', capturedAt: capturedAt - day, viewCount: 0, likeCount: null, commentCount: null },
+    { id: 'target:latest', videoId: 'target-same-time', channel: 'Stable channel', channelId: 'UC-stable', capturedAt, viewCount: 1000, likeCount: null, commentCount: null },
+  );
+  const target: Video = { ...video, id: 'target-same-time', channel: 'Stable channel', channelId: 'UC-stable', viewCount: 2000 };
   const result = captureYouTubeSnapshots([target], history, capturedAt + day);
   assert.equal(result.videos[0]?.growth?.channelBaselineViewsPerDay, 200);
   assert.equal(result.videos[0]?.growth?.channelOutlierRatio, 5);

@@ -31,9 +31,9 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 
 ## Mission counters (post-start only)
 
-- Qualifying successful workflows: **4** — #57, #59, #61 and #66. Workflow #66's downloaded artifact ZIP and embedded APK checksum were verified in this session. Each includes a meaningful implementation and regression test, passing test/static checks, a signed Release APK, package/ABI verification and a retrievable artifact.
+- Qualifying successful workflows: **6** — #57, #59, #61, #63, #65 and #66. Artifacts for #63, #65 and #66 were downloaded; ZIP digests and embedded APK checksums were verified. Workflow #66's downloaded artifact ZIP and embedded APK checksum were verified in this session. Each includes a meaningful implementation and regression test, passing test/static checks, a signed Release APK, package/ABI verification and a retrievable artifact.
 - Failed workflows: **6** — #55, #56, #58, #60, #62 and #64. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
-- Verified APKs after mission start: **4**.
+- Verified APKs after mission start: **6**.
 - Active engineering hours: not accurately measured; no 20-hour total is claimed.
 - Neither requested threshold (40 qualifying successful workflows or 20 measured active engineering hours) has been met.
 - Install/launch testing on a device or emulator: not performed.
@@ -48,6 +48,20 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - APK: `MOHSEN-SCOUT-1.30.0-arm64.apk`; SHA-256: `01a86e64edb42c6306e4ea09eb78c65838f520aefa1b0c8982304d5ec463d55f`.
 - V2 signature, package `me.bilt.mohsenscout`, version `1.30.0`, versionCode `51` and ABI `arm64-v8a` verified.
 - Downloaded ZIP passed integrity validation and the extracted APK matched the manifest hash.
+
+### Workflow #63 — channel-ID peer baseline
+
+- Run: [#63](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46201115822), run ID `46201115822`.
+- Code commit: `c74ca08a017b25fb671e0d6c639d96a43ef75bbe`.
+- Artifact ID: `15286421363`; ZIP SHA-256: `c518433f852dd86b3475216ba164375d2fc0bd5a986dac2afb8c9a19a4bd88b8`.
+- APK SHA-256: `070f59262bd376221a198ebef499ca1038ec2fe48afa520525e853485213f60b`; embedded checksum matched. ZIP and APK integrity checks passed.
+
+### Workflow #65 — publisher suffix coverage
+
+- Run: [#65](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46201712042), run ID `46201712042`.
+- Code commit: `d03a46770bf32bccff7c003e7115f35c821853e5`.
+- Artifact ID: `15285952850`; ZIP SHA-256: `663a64b9c895e5447570074c2be529edcaba2c4d6f0c230f59ff9885826a5122`.
+- APK SHA-256: `3c06992f9c0fa942e5336b7a161533e35889e0bea7d5ae3dda57b423f773431b`; embedded checksum matched. ZIP and APK integrity checks passed.
 
 ### Workflow #61 — freshness confidence
 
