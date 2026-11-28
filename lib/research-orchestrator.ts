@@ -167,12 +167,16 @@ export function planResearchRound(input: ResearchRoundInput): ResearchRoundPlan 
   }
 
   const selected: ResearchDossierQuery[] = [];
+  const selectedQueries = new Set<string>();
   const usedPurposes = new Set<string>();
   for (const candidate of candidates) {
     const purposeKey = candidate.purpose;
+    const normalizedQuery = normalizeResearchText(candidate.query);
     if (selected.length >= MAX_DEEP_RESEARCH_QUERIES_PER_ROUND) break;
+    if (selectedQueries.has(normalizedQuery)) continue;
     if (usedPurposes.has(purposeKey) && candidates.some((item) => !usedPurposes.has(item.purpose))) continue;
     selected.push(candidate);
+    selectedQueries.add(normalizedQuery);
     usedPurposes.add(purposeKey);
   }
   const remaining = MAX_DEEP_RESEARCH_QUERIES - input.queriesAttempted;

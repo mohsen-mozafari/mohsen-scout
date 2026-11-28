@@ -71,6 +71,24 @@ void test('adaptive planner prioritizes non-repeating and purpose-diverse follow
   assert.deepEqual(plan.queries.map((item) => item.query), ['primary source', 'counter evidence']);
 });
 
+void test('adaptive planner deduplicates equivalent suggestions within the same round', () => {
+  const plan = planResearchRound({
+    round: 1,
+    queriesAttempted: 0,
+    evidenceCount: 4,
+    nextQueries: [
+      query('same research question', 10, 'primary-source'),
+      query(' SAME   research question ', 9, 'counterevidence'),
+      query('new independent question', 8, 'counterevidence'),
+    ],
+    alreadyAsked: [],
+  });
+  assert.deepEqual(plan.queries.map((item) => item.query), [
+    'same research question',
+    'new independent question',
+  ]);
+});
+
 void test('adaptive planner stops on exhausted budgets, no new evidence and no novel questions', () => {
   const base = { nextQueries: [query('new query', 5)], alreadyAsked: [] };
   assert.equal(planResearchRound({ ...base, round: MAX_DEEP_RESEARCH_ROUNDS + 1, queriesAttempted: 0, evidenceCount: 1 }).queries.length, 0);

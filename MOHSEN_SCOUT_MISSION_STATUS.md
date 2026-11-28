@@ -24,7 +24,7 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 
 ## Branch and commit accounting
 
-- Latest code commit at the start of this session: `23d8834069192d477b7c48a984b05d2daa67e464`; branch tip before this cycle: `2a030b58e1f873143bdb0f82edfd1cd0cb26302a` (documentation-only follow-up).
+- Latest code commit at the start of this session: `23d8834069192d477b7c48a984b05d2daa67e464`; subsequent mission commits: `6a2efae3ff92d365314580942204fccf9b1d33b1` and `47b85d6fe12583e75e4699d50db689f017b3f039`.
 - Commits after the #54 baseline at this update: **13** (per GitHub compare API).
 - Changed files since baseline: `MOHSEN_SCOUT_MISSION_STATUS.md`, `app/deep-research.tsx`, `lib/intelligence.ts`, `lib/research-orchestrator.ts`, `tests/intelligence.test.ts`, `tests/research-orchestrator.test.ts`.
 - All development changes remain on the #54 feature branch; `main` was not changed.
@@ -32,7 +32,7 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Mission counters (post-start only)
 
 - Qualifying successful workflows: **6** — #57, #59, #61, #63, #65 and #66. Artifacts for #63, #65 and #66 were downloaded; ZIP digests and embedded APK checksums were verified. Workflow #66's downloaded artifact ZIP and embedded APK checksum were verified in this session. Each includes a meaningful implementation and regression test, passing test/static checks, a signed Release APK, package/ABI verification and a retrievable artifact.
-- Failed workflows: **6** — #55, #56, #58, #60, #62 and #64. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
+- Failed workflows: **7** — #55, #56, #58, #60, #62, #64 and #67. #67 exposed an invalid assertion in the newly added regression (the target video lacked historical snapshots); corrected in commit `47b85d6fe12583e75e4699d50db689f017b3f039`. Workflow #68 is validating the corrected test and implementation. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
 - Verified APKs after mission start: **6**.
 - Active engineering hours: not accurately measured; no 20-hour total is claimed.
 - Neither requested threshold (40 qualifying successful workflows or 20 measured active engineering hours) has been met.
@@ -152,5 +152,13 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 
 - Finding: both the full-history index builder and incremental index updater could replace the previous distinct snapshot with a second observation at the exact same timestamp as the latest observation. This creates a zero-duration pair, suppresses a valid channel peer velocity, and can understate or erase the channel baseline.
 - Planned fix: only accept a previous snapshot whose timestamp is strictly earlier than the latest snapshot; add a regression with three peers and duplicate same-time observations, asserting the median baseline remains 200 views/day.
-- Current branch tip before implementation: `2a030b58e1f873143bdb0f82edfd1cd0cb26302a`; current cycle changes are pending CI validation.
+- Initial implementation commit: `6a2efae3ff92d365314580942204fccf9b1d33b1`. The first CI run #67 exposed an incorrect test expectation; the test was corrected in `47b85d6fe12583e75e4699d50db689f017b3f039`. Workflow #68 is pending final build validation.
 - Active engineering time remains unmeasured; no duration is claimed.
+
+
+## Next engineering cycle — deduplicate adaptive research queries
+
+- Finding: `planResearchRound` excluded queries already asked in prior rounds but did not deduplicate equivalent suggestions within the same candidate batch. Duplicate model suggestions could consume multiple search slots and reduce research diversity.
+- Fix: normalize and track selected queries during round planning; preserve the highest-priority form and allow the next distinct query to use the slot.
+- Regression: case/whitespace-equivalent query suggestions collapse to one, while a distinct query from another purpose remains eligible.
+- Validation: pending Workflow #69.
