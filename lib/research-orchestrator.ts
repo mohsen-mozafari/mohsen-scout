@@ -37,6 +37,8 @@ export type MergeResearchEvidenceResult = {
   addedItems: WebResearchItem[];
   duplicateCount: number;
   rejectedCount: number;
+  /** Valid, unique source records omitted because the bounded evidence list is full. */
+  truncatedCount: number;
 };
 
 function isBlockedVideoHost(host: string): boolean {
@@ -85,6 +87,10 @@ export function mergeIndependentResearchEvidence(
   const seen = new Set<string>();
   let duplicateCount = 0;
   let rejectedCount = 0;
+  let truncatedCount = 0;
+  const normalizedMaximum = Number.isFinite(maximum)
+    ? Math.max(0, Math.min(MAX_DEEP_RESEARCH_EVIDENCE, Math.floor(maximum)))
+    : MAX_DEEP_RESEARCH_EVIDENCE;
   const add = (item: WebResearchItem, isNew: boolean) => {
     const canonical = canonicalizeIndependentResearchUrl(item.url);
     if (!canonical || !item.title.trim() || !item.sourceName.trim()) {
@@ -95,15 +101,20 @@ export function mergeIndependentResearchEvidence(
       duplicateCount += 1;
       return;
     }
-    if (items.length >= Math.max(0, maximum)) return;
+    // Record identity before applying the capacity limit so repeated overflow
+    // results are counted as duplicates, not as multiple discarded sources.
     seen.add(canonical);
+    if (items.length >= normalizedMaximum) {
+      truncatedCount += 1;
+      return;
+    }
     const normalized = { ...item, url: canonical };
     items.push(normalized);
     if (isNew) addedItems.push(normalized);
   };
   for (const item of existing) add(item, false);
   for (const item of incoming) add(item, true);
-  return { items, addedItems, duplicateCount, rejectedCount };
+  return { items, addedItems, duplicateCount, rejectedCount, truncatedCount };
 }
 
 export function assessResearchEvidenceCoverage(

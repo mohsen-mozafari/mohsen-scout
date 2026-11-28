@@ -367,8 +367,21 @@ export default function DeepResearch() {
           researchEvidence.splice(0, researchEvidence.length, ...mergedEvidence.items);
           const mergedWeb = mergeIndependentResearchEvidence(webResults, mergedEvidence.addedItems);
           webResults.splice(0, webResults.length, ...mergedWeb.items);
-          if (mergedEvidence.rejectedCount) {
-            warnings.push('Some follow-up results were excluded because their URL was invalid, duplicated, or outside the independent-web evidence boundary.');
+          const isPersian = preferences.uiLanguage === 'fa';
+          if (mergedEvidence.rejectedCount > 0) {
+            warnings.push(isPersian
+              ? mergedEvidence.rejectedCount + ' نتیجه به‌دلیل نشانی نامعتبر یا نبود عنوان/نام منبع معتبر کنار گذاشته شد.'
+              : mergedEvidence.rejectedCount + ' result(s) were rejected because the URL or required source metadata was invalid.');
+          }
+          if (mergedEvidence.duplicateCount > 0) {
+            warnings.push(isPersian
+              ? mergedEvidence.duplicateCount + ' نتیجه تکراری بود و به تعداد شواهد مستقل اضافه نشد.'
+              : mergedEvidence.duplicateCount + ' duplicate result(s) did not increase the independent evidence count.');
+          }
+          if (mergedEvidence.truncatedCount > 0) {
+            warnings.push(isPersian
+              ? mergedEvidence.truncatedCount + ' منبع مستقل معتبر به‌دلیل رسیدن به سقف ' + MAX_DEEP_RESEARCH_EVIDENCE + ' منبعی وارد مجموعه بررسی نشد؛ این منابع توسط مدل بازبینی نشده‌اند.'
+              : mergedEvidence.truncatedCount + ' valid unique source(s) were omitted after the ' + MAX_DEEP_RESEARCH_EVIDENCE + '-source evidence ceiling was reached; they were not reviewed by the research model.');
           }
         }
         const newEvidenceCount = researchEvidence.length - beforeCount;
