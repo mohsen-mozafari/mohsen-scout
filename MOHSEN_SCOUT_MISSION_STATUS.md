@@ -26,14 +26,16 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 
 - Qualifying successful workflows: **0**. Workflow #54 is the pre-mission baseline.
 - Qualifying successful workflows: **1** — [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), APK artifact ID `15285157563`, commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`.
-- Failed workflows after mission start: **3** — #55 and #58 are intentional TDD RED runs; #56 passed Node tests but failed Lint on a missing import. None of these three produced a qualifying APK.
+- Failed workflows after mission start: **4** — #55, #58 and #60 are intentional TDD RED runs; #56 passed Node tests but failed Lint on a missing import. None of these four produced a qualifying APK.
 - Verified post-mission APK count: **1**. Version `1.30.0`, versionCode `51`, package `me.bilt.mohsenscout`, ABI `arm64-v8a`; APK SHA-256 `01a86e64edb42c6306e4ea09eb78c65838f520aefa1b0c8982304d5ec463d55f`; Artifact ZIP SHA-256 `846908d857e14b7a2e134695692cd8387fe22181d9611bda958164d4ba003a0d`.
 - Workflow #57 verified Node regression tests, lint/type checks, CSS lint, Expo Doctor, native pre-build, signed APK V2, package identity and ARM64 ABI. The downloaded artifact ZIP passed integrity verification and its manifest matched the extracted APK hash. No install-on-device/Emulator test was run.
 - [Workflow #55](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198471054): regression exposed silent duplicate handling beyond the evidence cap (expected duplicate count 1, actual 0).
 - [Workflow #56](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198613633): Node tests passed; Lint found a missing import for `MAX_DEEP_RESEARCH_EVIDENCE`. Fixed in `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`.
 - [Workflow #58](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46199230104): second TDD RED; the test proved that partial anchor matches incorrectly scored 100 instead of 65.
+- [Workflow #60](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46199928044): third TDD RED; the new test proved that 3 fresh records plus 10 undated matched records still scored freshness 100 (expected 23), incorrectly allowing high confidence.
 - [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), run ID `46198801032`, completed successfully; its signed ARM64 APK and manifest were downloaded and independently checked.
 - [Workflow #59](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46199424352), run ID `46199424352`, on scorer-fix commit `07beab7a25479b4da420f6abfc9d1ba7c8783dce`, has passed tests, lint, CSS, Expo and pre-build gates; its Gradle Release APK build remains in progress.
+- The latest freshness-coverage test is in [Workflow #60](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46199928044); it failed as expected with current freshness `100`, versus expected `23`.
 - Qualifying APKs after mission start: **0**.
 - Active engineering time: not accurately metered; no wall-clock duration is claimed as active engineering.
 - The requested threshold (40 qualifying successful workflows or 20 measured engineering hours) has **not** been met.
@@ -53,7 +55,8 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - Implementation: add `truncatedCount`; record URL identity before applying the cap so repeated overflow URLs count as duplicates; report invalid, duplicate and truncated counts separately, in Persian or English.
 - Regression test expects two unique sources omitted at the cap, with a repeated over-cap URL counted once as a duplicate.
 - Second defect: `relevance` was 100 for every direct anchor match because the formula divided the matching-document set by a document set built from those same matches. Workflow #58 confirmed this (expected 65, actual 100).
-- Fix in progress: compute average per-document anchor-token coverage; documents containing only one term should score below documents containing the full anchor phrase.
+- Relevance fix pushed in `07beab7a25479b4da420f6abfc9d1ba7c8783dce`: compute average per-document anchor-token coverage; documents containing only one term score below documents containing the full anchor phrase.
+- Third issue: freshness and freshness-confidence ratios used only dated documents as the denominator, allowing undated matched records to disappear and inflate confidence. RED evidence: Workflow #60 expected freshness 23, actual 100. Fix in progress: use all relevant matched records in the denominator while keeping undated count visible.
 - Implementation commit: `6d084636131454a357a69eb1ccc35987aa7e49a2`; follow-up import fix: `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`. Both pushed to the mission branch.
 - Latest verification run: Workflow #57 is queued. No successful workflow/APK has yet been completed under the mission.
 

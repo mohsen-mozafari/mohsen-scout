@@ -908,8 +908,9 @@ export function createEditorialOpportunityScorer(
     const dated = relevant.filter((item) => item.date > 0);
     const fresh = dated.filter((item) =>
       now - item.date <= 30 * 86400000 && now >= item.date - 86400000).length;
-    // Missing dates are missing evidence, not a neutral or invented freshness score.
-    const freshness = dated.length ? Math.round(100 * fresh / dated.length) : 0;
+    // Missing or stale publication dates lower freshness; undated records must
+    // not disappear from the denominator and make a small fresh subset look complete.
+    const freshness = relevant.length ? Math.round(100 * fresh / relevant.length) : 0;
     const audienceSignal = null;
     const platformVideos = relevant.filter((item) => item.kind === 'video');
     const platformMomentum = platformVideos.length
@@ -932,7 +933,7 @@ export function createEditorialOpportunityScorer(
         : []),
     ];
     const score = Math.round(weighted.reduce((sum, part) => sum + part.value * part.weight, 0));
-    const freshnessRatio = dated.length ? fresh / dated.length : 0;
+    const freshnessRatio = relevant.length ? fresh / relevant.length : 0;
     const confidence: EditorialOpportunitySignals['confidence'] =
       relevant.length >= 12 && publisherGroups.size >= 3 && fresh >= 3 && freshnessRatio >= 0.25
         ? 'high'
