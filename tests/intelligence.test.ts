@@ -378,3 +378,26 @@ void test('editorial anchor relevance measures token coverage instead of treatin
   );
 });
 
+void test('undated matched records prevent high confidence from a small fresh-only subset', () => {
+  const now = Date.parse('2026-11-18T12:00:00Z');
+  const result = scoreEditorialOpportunity({
+    topic: 'JWST exoplanet atmosphere',
+    anchor: 'methane spectroscopy',
+    now,
+    news: [
+      { title: 'JWST methane spectroscopy on an exoplanet atmosphere', sourceId: 'nasa', sourceName: 'NASA', publishedAt: '2026-11-17T12:00:00Z' },
+      { title: 'Methane spectroscopy on an exoplanet atmosphere', sourceId: 'esa-science', sourceName: 'ESA', publishedAt: '2026-11-16T12:00:00Z' },
+      { title: 'Methane spectroscopy observations of an exoplanet', sourceId: 'sky-telescope', sourceName: 'Sky & Telescope', publishedAt: '2026-11-15T12:00:00Z' },
+    ],
+    context: Array.from({ length: 10 }, (_, index) => ({
+      title: 'JWST methane spectroscopy undated context record ' + (index + 1),
+      summary: 'Related context without a verified publication date.',
+      sourceName: 'Undated context',
+    })),
+    videos: [],
+  });
+
+  assert.equal(result.components.freshness, 23);
+  assert.equal(result.confidence, 'moderate');
+});
+
