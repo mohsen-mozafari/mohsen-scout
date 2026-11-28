@@ -1651,3 +1651,41 @@ void test('YouTube channel baseline excludes the measured video and uses three p
   assert.equal(result.videos[0]?.growth?.channelOutlierRatio, 5);
   assert.equal(result.videos[0]?.growth?.snapshotCount, 3);
 });
+
+void test('YouTube channel peer baseline separates channels with the same display name', () => {
+  const capturedAt = Date.UTC(2026, 10, 25, 12, 0, 0);
+  const day = 86400000;
+  const history: import('../lib/types').YouTubeSnapshot[] = [];
+
+  for (const [videoId, rate] of [['peer-1', 100], ['peer-2', 200], ['peer-3', 300]] as const) {
+    history.push(
+      { id: videoId + ':a', videoId, channel: 'Shared channel', channelId: 'UC-channel-A', capturedAt: capturedAt - day, viewCount: 0, likeCount: null, commentCount: null },
+      { id: videoId + ':b', videoId, channel: 'Shared channel', channelId: 'UC-channel-A', capturedAt, viewCount: rate, likeCount: null, commentCount: null },
+    );
+  }
+
+  history.push({
+    id: 'target:a',
+    videoId: 'target',
+    channel: 'Shared channel',
+    channelId: 'UC-channel-B',
+    capturedAt: capturedAt - day,
+    viewCount: 100,
+    likeCount: null,
+    commentCount: null,
+  });
+  const target: Video = {
+    ...video,
+    id: 'target',
+    channel: 'Shared channel',
+    channelId: 'UC-channel-B',
+    viewCount: 1100,
+    likeCount: null,
+  };
+  const result = captureYouTubeSnapshots([target], history, capturedAt);
+
+  assert.equal(result.videos[0]?.growth?.viewsPerDay, 1000);
+  assert.equal(result.videos[0]?.growth?.channelBaselineViewsPerDay, null);
+  assert.equal(result.videos[0]?.growth?.channelOutlierRatio, null);
+});
+
