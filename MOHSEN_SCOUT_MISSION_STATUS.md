@@ -24,16 +24,16 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 
 ## Branch and commit accounting
 
-- Latest code commit: `9f4ec9f2f80c70d87b1b0564483c1e05610f195b`.
-- Commits after the #54 baseline before this status-ledger update: **10**.
+- Latest code commit: `c74ca08a017b25fb671e0d6c639d96a43ef75bbe`.
+- Commits after the #54 baseline at this update: **13** (per GitHub compare API).
 - Changed files since baseline: `MOHSEN_SCOUT_MISSION_STATUS.md`, `app/deep-research.tsx`, `lib/intelligence.ts`, `lib/research-orchestrator.ts`, `tests/intelligence.test.ts`, `tests/research-orchestrator.test.ts`.
 - All development changes remain on the #54 feature branch; `main` was not changed.
 
 ## Mission counters (post-start only)
 
-- Qualifying successful workflows: **2** — #57 and #59. Both include a meaningful implementation and regression test, all test/static checks passing, a signed Release APK, package/ABI verification and a retrievable artifact.
+- Qualifying successful workflows: **3** — #57, #59 and #61. Each includes a meaningful implementation and regression test, passing test/static checks, a signed Release APK, package/ABI verification and a retrievable artifact.
 - Failed workflows: **5** — #55, #56, #58, #60 and #62. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
-- Verified APKs after mission start: **2**.
+- Verified APKs after mission start: **3**.
 - Active engineering hours: not accurately measured; no 20-hour total is claimed.
 - Neither requested threshold (40 qualifying successful workflows or 20 measured active engineering hours) has been met.
 - Install/launch testing on a device or emulator: not performed.
@@ -48,6 +48,15 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - APK: `MOHSEN-SCOUT-1.30.0-arm64.apk`; SHA-256: `01a86e64edb42c6306e4ea09eb78c65838f520aefa1b0c8982304d5ec463d55f`.
 - V2 signature, package `me.bilt.mohsenscout`, version `1.30.0`, versionCode `51` and ABI `arm64-v8a` verified.
 - Downloaded ZIP passed integrity validation and the extracted APK matched the manifest hash.
+
+### Workflow #61 — freshness confidence
+
+- Run: [#61](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46200129377), run ID `46200129377`.
+- Code commit: `9f4ec9f2f80c70d87b1b0564483c1e05610f195b`.
+- Artifact ID: `15285955666`; ZIP size `19,629,954` bytes; ZIP SHA-256: `27ef8581cbb7750fd87f95bf3230a72e16ee1289b8f48b8b04e1541c7f426dac`.
+- APK: `MOHSEN-SCOUT-1.30.0-arm64.apk`, size `43,311,976` bytes; SHA-256: `aaaf2b80e59eb04c6ac8e2d02550b9f25c8015a13b2cc5a6a0a0d865391fcc7d`.
+- V2 signature verified; signer certificate matches baseline. Package `me.bilt.mohsenscout`, version `1.30.0`, versionCode `51`, ABI `arm64-v8a`.
+- Downloaded ZIP passed integrity validation and extracted APK checksum matched `SHA256SUMS.txt`.
 
 ### Workflow #59 — anchor relevance scoring
 
@@ -96,8 +105,8 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Current verification
 
 - Latest code commit: `9f4ec9f2f80c70d87b1b0564483c1e05610f195b`.
-- [Workflow #61](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46200129377), run ID `46200129377`, is testing the freshness fix. Node regression tests, lint/type checks, CSS lint, Expo Doctor, Android pre-build and signing setup have passed; Gradle Release APK build is in progress. No final conclusion or Artifact is claimed yet.
-- The #59 APK has been downloaded, ZIP-checked, checksum-checked and checked against the successful signature/package/ABI log.
+- [Workflow #61](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46200129377) completed successfully on the freshness-denominator fix; its APK, ZIP integrity, manifest SHA-256, V2 signature, package ID and ARM64 ABI were verified.
+- [Workflow #63](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46201115822), run ID `46201115822`, is testing the channel-ID baseline fix in commit `c74ca08a017b25fb671e0d6c639d96a43ef75bbe`. Regression tests, lint/type checks, CSS lint, Expo Doctor, Android pre-build and signing setup passed; Gradle Release build is now running. No #63 APK or success is claimed yet.
 
 ## Architecture reviewed and limitations
 
