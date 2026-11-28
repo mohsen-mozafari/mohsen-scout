@@ -32,7 +32,7 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Mission counters (post-start only)
 
 - Qualifying successful workflows: **3** — #57, #59 and #61. Each includes a meaningful implementation and regression test, passing test/static checks, a signed Release APK, package/ABI verification and a retrievable artifact.
-- Failed workflows: **5** — #55, #56, #58, #60 and #62. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
+- Failed workflows: **6** — #55, #56, #58, #60, #62 and #64. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
 - Verified APKs after mission start: **3**.
 - Active engineering hours: not accurately measured; no 20-hour total is claimed.
 - Neither requested threshold (40 qualifying successful workflows or 20 measured active engineering hours) has been met.
@@ -96,7 +96,12 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - Replacement divides fresh records by all relevant matched records; undated sources remain visible as missing freshness evidence.
 - Regression uses 3 fresh publisher records plus 10 undated context records; expected freshness is 23 and confidence is moderate rather than high.
 
-### 4. YouTube peer baselines use channel identity
+### 4. Publisher provenance handles common multi-label country suffixes
+
+- RED test showed `example.co.kr` and `another.co.kr` both being collapsed to `co.kr`, understating independent publisher diversity.
+- The suffix registry now includes common Korean, South African, Thai, Indonesian, Kenyan, Nigerian, Philippine, Malaysian, Israeli and Pakistani multi-label domains. This is a bounded compatibility list, not a complete Public Suffix List.
+
+### 5. YouTube peer baselines use channel identity
 
 - New test found peer velocity grouped solely by channel display name. Two distinct channels both named `Shared channel` shared a median baseline of 200.
 - The current fix keys channel-rate groups by immutable `channelId` when available; legacy name-only snapshots use a separate normalized-name namespace and cannot mix with ID-backed channels.
