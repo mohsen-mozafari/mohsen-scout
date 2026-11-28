@@ -66,6 +66,22 @@ function rootDomain(hostname: string): string {
   'com.pk',
   'org.pk',
   'net.pk',
+  're.kr',
+  'pe.kr',
+  'edu.za',
+  'in.th',
+  'web.id',
+  'sch.id',
+  'sc.ke',
+  'gov.ng',
+  'edu.ng',
+  'edu.ph',
+  'gov.ph',
+  'gov.my',
+  'edu.my',
+  'gov.il',
+  'edu.pk',
+  'gov.pk',
 ]);
   const lastTwo = labels.slice(-2).join('.');
   return suffixes.has(lastTwo) && labels.length >= 3
