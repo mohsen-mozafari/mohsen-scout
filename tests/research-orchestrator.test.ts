@@ -88,3 +88,26 @@ void test('adaptive planner never exceeds the remaining global search budget', (
   assert.equal(plan.queries.length, 1);
   assert.ok(plan.queries.length <= MAX_DEEP_RESEARCH_QUERIES);
 });
+
+void test('evidence merge reports valid unique sources omitted after the hard ceiling', () => {
+  const result = mergeIndependentResearchEvidence(
+    [evidenceItem('https://kept.example.org/one')],
+    [
+      evidenceItem('https://kept.example.org/two'),
+      evidenceItem('https://truncated.example.net/three'),
+      evidenceItem('https://truncated.example.net/four'),
+      evidenceItem('https://truncated.example.net/three'),
+    ],
+    2,
+  );
+
+  assert.deepEqual(result.items.map((item) => item.url), [
+    'https://kept.example.org/one',
+    'https://kept.example.org/two',
+  ]);
+  assert.equal(result.addedItems.length, 1);
+  assert.equal(result.duplicateCount, 1);
+  assert.equal(result.rejectedCount, 0);
+  assert.equal(result.truncatedCount, 2);
+});
+
