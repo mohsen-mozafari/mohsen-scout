@@ -21,7 +21,7 @@ import { buildPublisherIntelligence, type PublisherIntelligence } from '@/lib/ne
 import { createResearchMemoryEntry } from '@/lib/research-memory';
 import { getConfiguredResearchProviderCount, runResearchAgentSerialized } from '@/lib/research-agent';
 import { mapWithConcurrency, withManualResearchLease } from '@/lib/research-concurrency';
-import { assessResearchEvidenceCoverage, MAX_DEEP_RESEARCH_RESULTS_PER_QUERY, MAX_DEEP_RESEARCH_ROUNDS, mergeIndependentResearchEvidence, planResearchRound } from '@/lib/research-orchestrator';
+import { assessResearchEvidenceCoverage, MAX_DEEP_RESEARCH_EVIDENCE, MAX_DEEP_RESEARCH_RESULTS_PER_QUERY, MAX_DEEP_RESEARCH_ROUNDS, mergeIndependentResearchEvidence, planResearchRound } from '@/lib/research-orchestrator';
 import { recordRuntimeFinish, recordRuntimeStart, useRuntimeMetrics } from '@/lib/runtime-metrics';
 import { openExternalUrl } from '@/lib/external-links';
 import { searchYouTubeSample, type YouTubeSampleVideo } from '@/lib/api';
