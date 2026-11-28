@@ -10,6 +10,15 @@ function median(values: readonly number[]): number | null {
   return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
 }
 
+function channelIdentity(channelId?: string | null, channelName?: string | null): string | null {
+  const id = channelId?.trim();
+  if (id) return 'id:' + id;
+  // Older saved snapshots may not have a channel ID. Keep their comparisons
+  // within the legacy name-only namespace; never mix them with ID-backed channels.
+  const name = channelName?.trim().toLocaleLowerCase();
+  return name ? 'name:' + name : null;
+}
+
 type SnapshotPair = { last?: YouTubeSnapshot; previous?: YouTubeSnapshot };
 type HistoryIndex = {
   byVideo: Map<string, SnapshotPair>;
@@ -49,9 +58,11 @@ function buildHistoryIndex(history: readonly YouTubeSnapshot[]): HistoryIndex {
   for (const [videoId, pair] of byVideo) {
     const rate = rateFor(pair);
     if (rate === undefined || !pair.last) continue;
-    const rates = channelRates.get(pair.last.channel) ?? new Map<string, number>();
+    const key = channelIdentity(pair.last.channelId, pair.last.channel);
+    if (!key) continue;
+    const rates = channelRates.get(key) ?? new Map<string, number>();
     rates.set(videoId, rate);
-    channelRates.set(pair.last.channel, rates);
+    channelRates.set(key, rates);
   }
   return { byVideo, channelRates, counts };
 }
@@ -85,7 +96,9 @@ function extendHistoryIndex(index: HistoryIndex, fresh: readonly YouTubeSnapshot
     if (snapshot.viewCount === null) continue;
 
     const previousPair = next.byVideo.get(snapshot.videoId);
-    const previousChannel = previousPair?.last?.channel;
+    const previousChannel = previousPair?.last
+      ? channelIdentity(previousPair.last.channelId, previousPair.last.channel)
+      : null;
     const previousRate = rateFor(previousPair);
     const pair = previousPair ? { ...previousPair } : {};
     if (!pair.last || snapshot.capturedAt > pair.last.capturedAt) {
@@ -101,9 +114,12 @@ function extendHistoryIndex(index: HistoryIndex, fresh: readonly YouTubeSnapshot
     }
     const rate = rateFor(pair);
     if (rate !== undefined && pair.last) {
-      const rates = next.channelRates.get(pair.last.channel) ?? new Map<string, number>();
-      rates.set(snapshot.videoId, rate);
-      next.channelRates.set(pair.last.channel, rates);
+      const key = channelIdentity(pair.last.channelId, pair.last.channel);
+      if (key) {
+        const rates = next.channelRates.get(key) ?? new Map<string, number>();
+        rates.set(snapshot.videoId, rate);
+        next.channelRates.set(key, rates);
+      }
     }
   }
   indexMetrics.incrementalUpdates += fresh.length;
@@ -140,7 +156,8 @@ export function captureYouTubeSnapshots(
       elapsed >= MIN_INTERVAL_MS && currentViews >= previousViews);
     const deltaViews = validDelta ? currentViews! - previousViews! : null;
     const viewsPerDay = deltaViews === null ? null : deltaViews / (elapsed / DAY_MS);
-    const peerRates = [...(index.channelRates.get(video.channel) ?? new Map<string, number>())]
+    const channelKey = channelIdentity(video.channelId, video.channel);
+    const peerRates = [...(channelKey ? index.channelRates.get(channelKey) ?? new Map<string, number>() : new Map<string, number>())]
       .filter(([videoId]) => videoId !== video.id)
       .map(([, rate]) => rate);
     const baseline = peerRates.length >= 3 ? median(peerRates) : null;

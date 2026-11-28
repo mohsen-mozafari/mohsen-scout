@@ -32,7 +32,7 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Mission counters (post-start only)
 
 - Qualifying successful workflows: **2** — #57 and #59. Both include a meaningful implementation and regression test, all test/static checks passing, a signed Release APK, package/ABI verification and a retrievable artifact.
-- Failed workflows: **4** — #55, #56, #58 and #60. #55, #58 and #60 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
+- Failed workflows: **5** — #55, #56, #58, #60 and #62. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
 - Verified APKs after mission start: **2**.
 - Active engineering hours: not accurately measured; no 20-hour total is claimed.
 - Neither requested threshold (40 qualifying successful workflows or 20 measured active engineering hours) has been met.
@@ -87,6 +87,12 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - Replacement divides fresh records by all relevant matched records; undated sources remain visible as missing freshness evidence.
 - Regression uses 3 fresh publisher records plus 10 undated context records; expected freshness is 23 and confidence is moderate rather than high.
 
+### 4. YouTube peer baselines use channel identity
+
+- New test found peer velocity grouped solely by channel display name. Two distinct channels both named `Shared channel` shared a median baseline of 200.
+- The current fix keys channel-rate groups by immutable `channelId` when available; legacy name-only snapshots use a separate normalized-name namespace and cannot mix with ID-backed channels.
+- Regression verifies that a target channel with no same-ID peers has no baseline or outlier ratio, even when three different channels share its display name.
+
 ## Current verification
 
 - Latest code commit: `9f4ec9f2f80c70d87b1b0564483c1e05610f195b`.
@@ -107,5 +113,5 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Next actions
 
 1. Complete Workflow #61 and validate its APK artifact, signature, package identity, ABI and hashes.
-2. Review YouTube growth-baseline grouping: current code groups peer velocity by channel display-name string. Different channels with the same display name may be conflated. Add a regression and use immutable channel ID as the primary key if confirmed.
+2. Verify the channel-ID baseline fix in CI and validate the resulting APK artifact.
 3. Continue evidence-based fixes; update this ledger each cycle and count only distinct meaningful commits with passing tests and verified APKs.
