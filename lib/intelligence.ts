@@ -868,8 +868,12 @@ export function createEditorialOpportunityScorer(
   return (anchor: string): EditorialOpportunitySignals => {
     const anchorTokens = new Set(tokenizeResearchText(anchor));
     const anchorDocuments = new Set<number>();
+    const anchorTokenMatches = new Map<number, number>();
     for (const token of anchorTokens) {
-      for (const index of tokenIndex.get(token) ?? []) anchorDocuments.add(index);
+      for (const index of tokenIndex.get(token) ?? []) {
+        anchorDocuments.add(index);
+        anchorTokenMatches.set(index, (anchorTokenMatches.get(index) ?? 0) + 1);
+      }
     }
 
     // A subtopic score uses documents that match this anchor. Parent-topic context
@@ -881,8 +885,14 @@ export function createEditorialOpportunityScorer(
     const relevant: IndexedEditorialDocument[] = [];
     for (const index of relevantIndexes) relevant.push(documents[index]);
 
-    const overlap = anchorTokens.size
-      ? anchorDocuments.size / Math.max(1, relevant.length)
+    // Measure the average fraction of anchor terms present in each matching
+    // document. The previous ratio divided the matching-document set by itself,
+    // so any single-token hit incorrectly received full relevance.
+    const overlap = anchorTokens.size && anchorDocuments.size
+      ? [...anchorTokenMatches.values()].reduce(
+        (sum, matchedTokens) => sum + matchedTokens / anchorTokens.size,
+        0,
+      ) / anchorDocuments.size
       : 0;
     const relevance = Math.round(Math.min(100, overlap * 70 + (relevant.length ? 30 : 0)));
     const publisherGroups = new Set<string>();

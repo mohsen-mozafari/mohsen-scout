@@ -25,10 +25,12 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Mission accounting (post-start only)
 
 - Qualifying successful workflows: **0**. Workflow #54 is the pre-mission baseline.
-- Failed workflows after mission start: **2**. Workflow #55 is the intentional TDD RED run; Workflow #56 passed Node tests but failed TypeScript lint because the new UI warning omitted an import. Neither run produced a qualifying APK.
-- TDD RED: [Workflow #55](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198471054), run ID `46198471054`, commit `e297d2cf9328bb675981ad43246076ffb42afd4c`; the new test failed with expected duplicate count 1 and actual 0.
-- Implementation verification: [Workflow #56](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198613633), run ID `46198613633`, commit `6d084636131454a357a69eb1ccc35987aa7e49a2`; Node regression suite passed, Lint failed on two missing-name errors for `MAX_DEEP_RESEARCH_EVIDENCE`. The import was fixed in code commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`.
-- Current verification: [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), run ID `46198801032`, pinned to commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`, is queued.
+- Qualifying successful workflows: **0**. Workflow #54 remains the pre-mission baseline.
+- Failed workflows after mission start: **3** — #55 and #58 are intentional TDD RED runs; #56 passed Node tests but failed Lint on a missing import. None qualifies and none produced a qualifying APK.
+- [Workflow #55](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198471054): regression exposed silent duplicate handling beyond the evidence cap (expected duplicate count 1, actual 0).
+- [Workflow #56](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198613633): Node tests passed; Lint found a missing import for `MAX_DEEP_RESEARCH_EVIDENCE`. Fixed in `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`.
+- [Workflow #58](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46199230104): second TDD RED; the test proved that partial anchor matches incorrectly scored 100 instead of 65.
+- [Workflow #57](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198801032), run ID `46198801032`, is still in progress on implementation commit `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`; it has passed regression tests, Lint, CSS lint, Expo Doctor and pre-build checks, with Gradle Release build still running.
 - Qualifying APKs after mission start: **0**.
 - Active engineering time: not accurately metered; no wall-clock duration is claimed as active engineering.
 - The requested threshold (40 qualifying successful workflows or 20 measured engineering hours) has **not** been met.
@@ -47,7 +49,8 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - TDD test-only commit: `e297d2cf9328bb675981ad43246076ffb42afd4c`; Workflow #55 is the RED run.
 - Implementation: add `truncatedCount`; record URL identity before applying the cap so repeated overflow URLs count as duplicates; report invalid, duplicate and truncated counts separately, in Persian or English.
 - Regression test expects two unique sources omitted at the cap, with a repeated over-cap URL counted once as a duplicate.
-- A second deterministic scorer defect was identified: `relevance` currently becomes 100 for every direct anchor match because the formula divides the matched-document set by a document set built from the same matches. Next TDD test will distinguish complete phrase coverage from documents that only contain one of the anchor terms.
+- Second defect: `relevance` was 100 for every direct anchor match because the formula divided the matching-document set by a document set built from those same matches. Workflow #58 confirmed this (expected 65, actual 100).
+- Fix in progress: compute average per-document anchor-token coverage; documents containing only one term should score below documents containing the full anchor phrase.
 - Implementation commit: `6d084636131454a357a69eb1ccc35987aa7e49a2`; follow-up import fix: `6bdcb986f7fe9cbde7d4bf157dfb21e61e60690d`. Both pushed to the mission branch.
 - Latest verification run: Workflow #57 is queued. No successful workflow/APK has yet been completed under the mission.
 
