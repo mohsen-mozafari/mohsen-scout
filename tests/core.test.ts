@@ -1634,6 +1634,23 @@ void test('YouTube growth does not invent velocity for zero or too-short interva
   assert.equal(second.videos[0].growth?.viewsPerHour, null);
 });
 
+void test('YouTube channel baseline ignores duplicate snapshots captured at the same timestamp', () => {
+  const capturedAt = Date.UTC(2026, 10, 25, 12, 0, 0);
+  const day = 86400000;
+  const history: import('../lib/types').YouTubeSnapshot[] = [];
+  for (const [videoId, rate] of [['peer-1', 100], ['peer-2', 200], ['peer-3', 300]] as const) {
+    history.push(
+      { id: videoId + ':first', videoId, channel: 'Stable channel', channelId: 'UC-stable', capturedAt: capturedAt - day, viewCount: 0, likeCount: null, commentCount: null },
+      { id: videoId + ':latest', videoId, channel: 'Stable channel', channelId: 'UC-stable', capturedAt, viewCount: rate, likeCount: null, commentCount: null },
+      { id: videoId + ':duplicate-time', videoId, channel: 'Stable channel', channelId: 'UC-stable', capturedAt, viewCount: rate + 5, likeCount: null, commentCount: null },
+    );
+  }
+  const target: Video = { ...video, id: 'target-same-time', channel: 'Stable channel', channelId: 'UC-stable', viewCount: 1000 };
+  const result = captureYouTubeSnapshots([target], history, capturedAt + day);
+  assert.equal(result.videos[0]?.growth?.channelBaselineViewsPerDay, 200);
+  assert.equal(result.videos[0]?.growth?.channelOutlierRatio, 5);
+});
+
 void test('YouTube channel baseline excludes the measured video and uses three peer histories', () => {
   const capturedAt = Date.UTC(2026, 10, 25, 12, 0, 0);
   const day = 86400000;

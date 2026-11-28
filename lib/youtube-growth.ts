@@ -48,7 +48,10 @@ function buildHistoryIndex(history: readonly YouTubeSnapshot[]): HistoryIndex {
     if (!pair.last || item.capturedAt > pair.last.capturedAt) {
       pair.previous = pair.last;
       pair.last = item;
-    } else if (!pair.previous || item.capturedAt > pair.previous.capturedAt) {
+    } else if (item.capturedAt < pair.last.capturedAt &&
+      (!pair.previous || item.capturedAt > pair.previous.capturedAt)) {
+      // Equal-time observations cannot form a valid interval. Keep the earlier
+      // distinct observation instead of replacing it with a zero-duration pair.
       pair.previous = item;
     }
     byVideo.set(item.videoId, pair);
@@ -104,7 +107,8 @@ function extendHistoryIndex(index: HistoryIndex, fresh: readonly YouTubeSnapshot
     if (!pair.last || snapshot.capturedAt > pair.last.capturedAt) {
       pair.previous = pair.last;
       pair.last = snapshot;
-    } else if (!pair.previous || snapshot.capturedAt > pair.previous.capturedAt) {
+    } else if (snapshot.capturedAt < pair.last.capturedAt &&
+      (!pair.previous || snapshot.capturedAt > pair.previous.capturedAt)) {
       pair.previous = snapshot;
     }
     next.byVideo.set(snapshot.videoId, pair);

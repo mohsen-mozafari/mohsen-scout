@@ -24,16 +24,16 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 
 ## Branch and commit accounting
 
-- Latest code commit: `c74ca08a017b25fb671e0d6c639d96a43ef75bbe`.
+- Latest code commit at the start of this session: `23d8834069192d477b7c48a984b05d2daa67e464`; branch tip before this cycle: `2a030b58e1f873143bdb0f82edfd1cd0cb26302a` (documentation-only follow-up).
 - Commits after the #54 baseline at this update: **13** (per GitHub compare API).
 - Changed files since baseline: `MOHSEN_SCOUT_MISSION_STATUS.md`, `app/deep-research.tsx`, `lib/intelligence.ts`, `lib/research-orchestrator.ts`, `tests/intelligence.test.ts`, `tests/research-orchestrator.test.ts`.
 - All development changes remain on the #54 feature branch; `main` was not changed.
 
 ## Mission counters (post-start only)
 
-- Qualifying successful workflows: **3** — #57, #59 and #61. Each includes a meaningful implementation and regression test, passing test/static checks, a signed Release APK, package/ABI verification and a retrievable artifact.
+- Qualifying successful workflows: **4** — #57, #59, #61 and #66. Workflow #66's downloaded artifact ZIP and embedded APK checksum were verified in this session. Each includes a meaningful implementation and regression test, passing test/static checks, a signed Release APK, package/ABI verification and a retrievable artifact.
 - Failed workflows: **6** — #55, #56, #58, #60, #62 and #64. #55, #58, #60 and #62 are intentional TDD RED runs that reproduced defects; #56 passed Node tests but failed TypeScript lint due to a missing import. None is counted as a success.
-- Verified APKs after mission start: **3**.
+- Verified APKs after mission start: **4**.
 - Active engineering hours: not accurately measured; no 20-hour total is claimed.
 - Neither requested threshold (40 qualifying successful workflows or 20 measured active engineering hours) has been met.
 - Install/launch testing on a device or emulator: not performed.
@@ -109,6 +109,8 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 
 ## Current verification
 
+- [Workflow #66](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46201790163), run ID `46201790163`, succeeded on commit `23d8834069192d477b7c48a984b05d2daa67e464`. All regression, lint/type, CSS, Expo Doctor, signed Gradle release, signature, package and ABI steps passed. Artifact ID `15285908188`, ZIP size `19,629,726` bytes, GitHub SHA-256 `ee9ce8fc9873f10a914c4a510dcfdf5f4d2c8572c1e7c1f91bc59d161dde00ef`. Downloaded ZIP matched that digest; APK size `43,312,624` bytes and embedded SHA256SUMS digest `8003ace01918820f9fe39094efba8499123d32f01eed9b6a513fc899c65c3a11` matched the extracted APK. ZIP integrity and APK internal ZIP structure passed. Signature/package/ABI verification is based on the successful dedicated CI steps; no local device install performed.
+
 - Latest code commit: `9f4ec9f2f80c70d87b1b0564483c1e05610f195b`.
 - [Workflow #61](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46200129377) completed successfully on the freshness-denominator fix; its APK, ZIP integrity, manifest SHA-256, V2 signature, package ID and ARM64 ABI were verified.
 - [Workflow #63](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46201115822), run ID `46201115822`, is testing the channel-ID baseline fix in commit `c74ca08a017b25fb671e0d6c639d96a43ef75bbe`. Regression tests, lint/type checks, CSS lint, Expo Doctor, Android pre-build and signing setup passed; Gradle Release build is now running. No #63 APK or success is claimed yet.
@@ -130,3 +132,11 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 1. Complete Workflow #61 and validate its APK artifact, signature, package identity, ABI and hashes.
 2. Verify the channel-ID baseline fix in CI and validate the resulting APK artifact.
 3. Continue evidence-based fixes; update this ledger each cycle and count only distinct meaningful commits with passing tests and verified APKs.
+
+
+## Active cycle — equal-timestamp YouTube snapshot protection
+
+- Finding: both the full-history index builder and incremental index updater could replace the previous distinct snapshot with a second observation at the exact same timestamp as the latest observation. This creates a zero-duration pair, suppresses a valid channel peer velocity, and can understate or erase the channel baseline.
+- Planned fix: only accept a previous snapshot whose timestamp is strictly earlier than the latest snapshot; add a regression with three peers and duplicate same-time observations, asserting the median baseline remains 200 views/day.
+- Current branch tip before implementation: `2a030b58e1f873143bdb0f82edfd1cd0cb26302a`; current cycle changes are pending CI validation.
+- Active engineering time remains unmeasured; no duration is claimed.
