@@ -25,8 +25,8 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 ## Mission accounting (post-start only)
 
 - Qualifying successful workflows: **0**. Workflow #54 is the pre-mission baseline.
-- Confirmed failed workflows after mission start: **0** at the time of this snapshot.
-- Test-only RED verification: Workflow #55, run ID `46198471054`, on commit `e297d2cf9328bb675981ad43246076ffb42afd4c`; still executing when the implementation commit was prepared.
+- Failed workflows after mission start: **1** — Workflow #55 intentionally failed on the new regression assertion (TDD RED), not on APK build or unrelated checks.
+- Test-only RED verification: [Workflow #55](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198471054), run ID `46198471054`, commit `e297d2cf9328bb675981ad43246076ffb42afd4c`. The Node regression suite failed exactly at `truncatedCount`/duplicate accounting: expected duplicate count 1, actual 0.
 - Qualifying APKs after mission start: **0**.
 - Active engineering time: not accurately metered; no wall-clock duration is claimed as active engineering.
 - The requested threshold (40 qualifying successful workflows or 20 measured engineering hours) has **not** been met.
@@ -45,7 +45,8 @@ Last updated: 2026-11-29 (Asia/Baku). Active engineering time is not reliably in
 - TDD test-only commit: `e297d2cf9328bb675981ad43246076ffb42afd4c`; Workflow #55 is the RED run.
 - Implementation: add `truncatedCount`; record URL identity before applying the cap so repeated overflow URLs count as duplicates; report invalid, duplicate and truncated counts separately, in Persian or English.
 - Regression test expects two unique sources omitted at the cap, with a repeated over-cap URL counted once as a duplicate.
-- Current code patch commit and subsequent CI outcomes will be recorded in the next status update.
+- Implementation commit: `6d084636131454a357a69eb1ccc35987aa7e49a2`; pushed on the mission branch.
+- Verification run: [Workflow #56](https://github.com/mohsen-mozafari/mohsen-scout/actions/runs/46198613633), run ID `46198613633`, pinned to the implementation commit, was in progress at this update. Its final test/build result is not yet known.
 
 ## Next actions
 
