@@ -14,6 +14,7 @@ import {
   assessEvidenceProvenance,
   countDistinctEvidenceGroups,
   quoteOccursInSource,
+  publisherFamilyKey,
 } from '../lib/research-provenance';
 
 const quoteA = 'The independent laboratory measured a twenty percent reduction in energy consumption across three production runs.';
@@ -271,3 +272,15 @@ void test('source-role mismatches invalidate quotations even when the text itsel
   assert.equal(reviewed.hypotheses[0]?.status, 'insufficient-evidence');
   assert.equal(reviewed.verifiedCitationCount, 1);
 });
+
+void test('publisher provenance resolves common multi-label Korean domain suffixes', () => {
+  assert.equal(publisherFamilyKey('https://science.example.co.kr/report'), 'example.co.kr');
+  assert.equal(publisherFamilyKey('https://research.another.co.kr/report'), 'another.co.kr');
+
+  const sources = [
+    item('korea-a', 'https://science.example.co.kr/report', quoteA, 'Satellite climate observation and ocean temperature analysis'),
+    item('korea-b', 'https://research.another.co.kr/report', quoteB, 'Independent battery storage laboratory methods and results'),
+  ];
+  assert.equal(countDistinctEvidenceGroups(['korea-a', 'korea-b'], sources), 2);
+});
+
